@@ -69,6 +69,7 @@ public function index(Request $request)
         $provinces = Province::all();
         $supportChannel = SupportChannel::all();
         $saleUsers = User::all();
+        $showrooms = Showroom::all();
         $customerCode = Lead::with('customerCode')->orderBy('id', 'desc')->get();
         
        
@@ -88,16 +89,7 @@ public function index(Request $request)
             // Ô lọc nhân viên chỉ hiển thị chính họ
             $saleUsers = User::where('id', $user->id)->get();
 
-            // Ép điều kiện lọc SQL: Chỉ xem các Lead của chính mình phụ trách hoặc hỗ trợ
-            // $query->where(function($q) use ($user) {
-            //     $q->where('sale_information_id', $user->id)
-            //     ->orWhere('sale_support_id', $user->id);
-            // });
-
-            // $queryOnline->where(function($q) use ($user) {
-            //     $q->where('sale_information_id', $user->id)
-            //     ->orWhere('sale_support_id', $user->id);
-            // });
+            
         }
         
 
@@ -172,6 +164,21 @@ public function index(Request $request)
             $queryOnline->where('source_id', $request->customer_source);
         }
         
+        //  showroom
+        if ($request->showroom === 'null') {
+            $query->where(function ($q) {
+                $q->whereNull('showroom_id')
+                ->orWhere('showroom_id', '');
+            });
+
+            $queryOnline->where(function ($q) {
+                $q->whereNull('showroom_id')
+                ->orWhere('showroom_id', '');
+            });
+        } elseif ($request->showroom) {
+            $query->where('showroom_id', $request->showroom);
+            $queryOnline->where('showroom_id', $request->showroom);
+        }
 
             // tên khách hàng
         if ($request->customer_name) {
@@ -266,25 +273,6 @@ public function index(Request $request)
             ->latest()
             ->paginate(30, ['*'], 'online_page');
 
-
-        // $leadsOnline = $queryOnline
-        //     ->where('lead_type', 2)
-        //     ->when(!$isAdminOrManager && !in_array($user->id, $supportUsers), function ($q) {
-        //         $q->whereRaw('1 = 0');
-        //     })
-        //     ->latest()
-        //     ->paginate(30, ['*'], 'online_page');
-
-    
-        // Thông báo khách online cần chăm sóc hôm nay
-        // $today = now()->toDateString();
-        // $careOnline = \App\Models\LeadTakeCare::whereIn('lead_id', $leadsOnline->pluck('id'))
-        //     ->where('take_care_date', $today)
-        //     ->with('lead')
-        //     ->get();
-        // cách 2
-
-        // thông báo chăm khách online hôm nay
         $today = today()->toDateString();
 
         // get IDs from current page of online leads to compute today's care notifications
@@ -298,6 +286,7 @@ public function index(Request $request)
         return view('leads.index', compact(
             'leads',
             'leadsOnline',
+            'showrooms',
             'customerStatuses',
             'productCategories',
             'customerSources',
@@ -311,51 +300,6 @@ public function index(Request $request)
             'directLeadCount'  
         ));
 }
-
-
-/**
- * Show the form for creating a new resource.
- */
-// public function create()
-// {
-    
-//     $today = now()->format('dmy');
-
-//     $count = \App\Models\Lead::whereDate('created_at', now())->count();
-
-//     $number = $count + 1;
-
-//     $previewCode = 'C' . $today . str_pad($number, 3, '0', STR_PAD_LEFT);
-    
-
-//     Gate::authorize('create', Lead::class);
-//     $lead = Lead::all();
-//     $leadTakeCares = LeadTakeCare::all();
-//     $provinces = Province::all();
-//     $customerTypes = CustomerType::all();
-//     $customerSources = CustomerSource::all();
-//     $productCategories = ProductCategory::all();
-//     $showrooms = Showroom::all();
-//     $customerStatuses = CustomerStatus::all();
-//     $saleInformation = User::all();
-//     $saleSupport = User::all();
-//     $supportChannel = SupportChannel::all();
-    
-//     return view('leads.create', compact(
-//         'lead',
-//         'leadTakeCares',
-//         'provinces',
-//         'customerTypes',
-//         'customerSources',
-//         'productCategories',
-//         'showrooms',
-//         'customerStatuses',
-//         'saleInformation',
-//         'saleSupport',
-//         'supportChannel',
-//         'previewCode'
-//     ));
-// }
 
 public function create(Request $request)
     {

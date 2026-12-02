@@ -143,6 +143,19 @@
                     @endforeach
                 </select>
             </div>
+            <!-- lọc Showroom -->
+            <div class="col-md-2">
+                <label for="showroom" class="form-label">
+                    <i class="bi bi-calendar me-1"></i><span class="text-primary fw-bold">Showroom</span>
+                </label>
+                <select name="showroom" id="showroom" class="form-select">
+                    <option value="">Tất cả showroom</option>
+                    <option value="null">Chưa có showroom</option>
+                    @foreach($showrooms as $status)
+                        <option value="{{ $status->id }}" {{ request('showroom') == $status->id ? 'selected' : '' }}>{{ $status->name }}</option>
+                    @endforeach
+                </select>
+            </div>
 
             <div class="col-md-2">
                 <label for="sale_user" class="form-label">
