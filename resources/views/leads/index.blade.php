@@ -148,7 +148,7 @@
         <div class="dropdown w-100">
             <button
                 id="customerSourceBtn"
-                class="btn btn-outline-secondary dropdown-toggle w-100 text-start"
+                class="btn btn-outline-secondary dropdown-toggle w-100 text-start filter-dropdown-btn"
                 type="button"
                 data-bs-toggle="dropdown"
                 data-bs-auto-close="outside">
@@ -211,7 +211,7 @@
         <div class="dropdown w-100">
             <button
                 id="showroomBtn"
-                class="btn btn-outline-secondary dropdown-toggle w-100 text-start"
+                class="btn btn-outline-secondary dropdown-toggle w-100 text-start filter-dropdown-btn"
                 type="button"
                 data-bs-toggle="dropdown"
                 data-bs-auto-close="outside">
@@ -1206,6 +1206,32 @@
     </div>
 
 @endsection
+<style>
+    .filter-dropdown-btn {
+        width: 100% !important;
+        max-width: 100%;
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        text-align: left;
+    }
+
+    .filter-dropdown-btn {
+        min-width: 0;
+    }
+
+    .filter-dropdown-btn::before {
+        content: none !important;
+    }
+
+    .filter-dropdown-btn::after {
+        flex-shrink: 0;
+        margin-left: 8px;
+    }
+</style>
 
 @push('scripts')
 <script>
@@ -1456,50 +1482,56 @@ $(document).ready(function () {
 
     document.addEventListener('DOMContentLoaded', function () {
 
-        function updateFilterButton(name, buttonId, defaultText) {
-            const button = document.getElementById(buttonId);
+    function updateFilterButton(name, buttonId, defaultText) {
+        const button = document.getElementById(buttonId);
 
-            const checkboxes = document.querySelectorAll(
-                `input[name="${name}[]"]`
-            );
+        const checkboxes = document.querySelectorAll(
+            `input[name="${name}[]"]`
+        );
 
-            function update() {
-                const selected = [...checkboxes]
-                    .filter(cb => cb.checked)
-                    .map(cb => {
-                        const label = document.querySelector(
-                            `label[for="${cb.id}"]`
-                        );
+        function update() {
+            const selected = [...checkboxes]
+                .filter(cb => cb.checked)
+                .map(cb => {
+                    const label = document.querySelector(
+                        `label[for="${cb.id}"]`
+                    );
 
-                        return label ? label.textContent.trim() : '';
-                    })
-                    .filter(Boolean);
+                    return label ? label.textContent.trim() : '';
+                })
+                .filter(Boolean);
 
-                button.textContent = selected.length > 0
-                    ? selected.join(', ')
-                    : defaultText;
-            }
+            const text = selected.length > 0
+                ? selected.join(', ')
+                : defaultText;
 
-            checkboxes.forEach(cb => {
-                cb.addEventListener('change', update);
-            });
+            // Giữ nút gọn trong ô
+            button.textContent = text;
 
-            update();
+            // Hover để xem đầy đủ tên
+            button.title = text;
         }
 
-        updateFilterButton(
-            'customer_source',
-            'customerSourceBtn',
-            'Chọn nguồn'
-        );
+        checkboxes.forEach(cb => {
+            cb.addEventListener('change', update);
+        });
 
-        updateFilterButton(
-            'showroom',
-            'showroomBtn',
-            'Chọn showroom'
-        );
+        update();
+    }
 
-    });
+    updateFilterButton(
+        'customer_source',
+        'customerSourceBtn',
+        'Chọn nguồn'
+    );
+
+    updateFilterButton(
+        'showroom',
+        'showroomBtn',
+        'Chọn showroom'
+    );
+
+});
 </script>
 
 @endpush
