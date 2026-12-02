@@ -148,37 +148,79 @@ public function index(Request $request)
             $queryOnline->where('tmdt', $request->tmdt);
         }
 
-        // nguồn khách hàng
-        if ($request->customer_source === 'null') {
-            $query->where(function ($q) {
-                $q->whereNull('source_id')
-                ->orWhere('source_id', '');
-            });
-
-            $queryOnline->where(function ($q) {
-                $q->whereNull('source_id')
-                ->orWhere('source_id', '');
-            });
-        } elseif ($request->customer_source) {
-            $query->where('source_id', $request->customer_source);
-            $queryOnline->where('source_id', $request->customer_source);
-        }
         
-        //  showroom
-        if ($request->showroom === 'null') {
-            $query->where(function ($q) {
-                $q->whereNull('showroom_id')
-                ->orWhere('showroom_id', '');
-            });
+// =====================================================
+// LỌC NGUỒN KHÁCH HÀNG
+// =====================================================
+$sources = (array) $request->input('customer_source', []);
 
-            $queryOnline->where(function ($q) {
-                $q->whereNull('showroom_id')
-                ->orWhere('showroom_id', '');
-            });
-        } elseif ($request->showroom) {
-            $query->where('showroom_id', $request->showroom);
-            $queryOnline->where('showroom_id', $request->showroom);
-        }
+if (!empty($sources)) {
+
+    $filterSource = function ($q) use ($sources) {
+
+        $ids = array_filter($sources, fn($v) => $v !== 'null');
+
+        $q->where(function ($sub) use ($sources, $ids) {
+
+            // Có chọn chưa có nguồn
+            if (in_array('null', $sources)) {
+                $sub->where(function ($empty) {
+                    $empty->whereNull('source_id')
+                          ->orWhere('source_id', '');
+                });
+
+                // Đồng thời có chọn các nguồn khác
+                if (!empty($ids)) {
+                    $sub->orWhereIn('source_id', $ids);
+                }
+
+            } else {
+                // Chỉ lọc theo các nguồn đã chọn
+                $sub->whereIn('source_id', $ids);
+            }
+        });
+    };
+
+    $query->where($filterSource);
+    $queryOnline->where($filterSource);
+}
+
+
+// =====================================================
+// LỌC SHOWROOM
+// =====================================================
+$showroomsSelected = (array) $request->input('showroom', []);
+
+if (!empty($showroomsSelected)) {
+
+    $filterShowroom = function ($q) use ($showroomsSelected) {
+
+        $ids = array_filter($showroomsSelected, fn($v) => $v !== 'null');
+
+        $q->where(function ($sub) use ($showroomsSelected, $ids) {
+
+            // Có chọn chưa có showroom
+            if (in_array('null', $showroomsSelected)) {
+                $sub->where(function ($empty) {
+                    $empty->whereNull('showroom_id')
+                          ->orWhere('showroom_id', '');
+                });
+
+                if (!empty($ids)) {
+                    $sub->orWhereIn('showroom_id', $ids);
+                }
+
+            } else {
+                // Chỉ lọc showroom được chọn
+                $sub->whereIn('showroom_id', $ids);
+            }
+        });
+    };
+
+    $query->where($filterShowroom);
+    $queryOnline->where($filterShowroom);
+}
+
 
             // tên khách hàng
         if ($request->customer_name) {
