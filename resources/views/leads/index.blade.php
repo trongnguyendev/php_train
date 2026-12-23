@@ -259,29 +259,93 @@
         </div>
     </div>
 
-
-                <div class="col-md-2">
-                    <label for="sale_user" class="form-label">
-                        <i class="bi bi-calendar me-1"></i><span class="text-primary fw-bold">Sale hỗ trợ</span>
+               <!-- sale nhận thông tin -->
+               <div class="col-md-2">
+                    <label class="form-label">
+                        <i class="bi bi-person-check me-1"></i>
+                        <span class="text-primary fw-bold">Sale hỗ trợ</span>
                     </label>
-                    <select name="sale_user" id="sale_user" class="form-select">
-                        <option value="">-- Tất cả --</option>
-                        @foreach($saleUsers as $status)
-                            <option value="{{ $status->id }}" {{ request('sale_user') == $status->id ? 'selected' : '' }}>{{ $status->name }}</option>
-                        @endforeach
-                    </select>
+
+                    @php
+                        $selectedSaleSupport = (array) request('sale_user', []);
+                    @endphp
+
+                    <div class="dropdown w-100">
+                        <button id="saleSupportBtn"
+                            class="btn btn-outline-secondary dropdown-toggle w-100 text-start filter-dropdown-btn"
+                            type="button"
+                            data-bs-toggle="dropdown"
+                            data-bs-auto-close="outside">
+                            Chọn Sale hỗ trợ
+                        </button>
+
+                        <ul class="dropdown-menu w-100 p-2"
+                            style="max-height:250px; overflow-y:auto;">
+
+                            @foreach($saleUsers as $saleSupport)
+                                <li>
+                                    <div class="form-check">
+                                        <input class="form-check-input"
+                                            type="checkbox"
+                                            name="sale_user[]"
+                                            value="{{ $saleSupport->id }}"
+                                            id="sale_user_{{ $saleSupport->id }}"
+                                            {{ in_array((string)$saleSupport->id, array_map('strval', $selectedSaleSupport)) ? 'checked' : '' }}>
+
+                                        <label class="form-check-label"
+                                            for="sale_user_{{ $saleSupport->id }}">
+                                            {{ $saleSupport->name }}
+                                        </label>
+                                    </div>
+                                </li>
+                            @endforeach
+
+                        </ul>
+                    </div>
                 </div>
 
-                <div class="col-md-2">
-                    <label for="sale_information" class="form-label">
-                        <i class="bi bi-calendar me-1"></i><span class="text-primary fw-bold">Sale nhận thông tin</span>
+                <div class="col-md-3">
+                    <label class="form-label">
+                        <i class="bi bi-person-check me-1"></i>
+                        <span class="text-primary fw-bold">Sale nhận thông tin</span>
                     </label>
-                    <select name="sale_information" id="sale_information" class="form-select">
-                        <option value="">-- Tất cả --</option>
-                        @foreach($saleUsers as $sales)
-                            <option value="{{ $sales->id }}" {{ request('sale_information') == $sales->id ? 'selected' : '' }}>{{ $sales->name }}</option>
-                        @endforeach
-                    </select>
+
+                    @php
+                        $selectedSaleInformation = (array) request('sale_information', []);
+                    @endphp
+
+                    <div class="dropdown w-100">
+                        <button id="saleInformationBtn"
+                            class="btn btn-outline-secondary dropdown-toggle w-100 text-start filter-dropdown-btn"
+                            type="button"
+                            data-bs-toggle="dropdown"
+                            data-bs-auto-close="outside">
+                            Chọn Sale nhận thông tin
+                        </button>
+
+                        <ul class="dropdown-menu w-100 p-2"
+                            style="max-height:250px; overflow-y:auto;">
+
+                            @foreach($saleUsers as $sales)
+                                <li>
+                                    <div class="form-check">
+                                        <input class="form-check-input"
+                                            type="checkbox"
+                                            name="sale_information[]"
+                                            value="{{ $sales->id }}"
+                                            id="sale_information_{{ $sales->id }}"
+                                            {{ in_array((string)$sales->id, array_map('strval', $selectedSaleInformation)) ? 'checked' : '' }}>
+
+                                        <label class="form-check-label"
+                                            for="sale_information_{{ $sales->id }}">
+                                            {{ $sales->name }}
+                                        </label>
+                                    </div>
+                                </li>
+                            @endforeach
+
+                        </ul>
+                    </div>
                 </div>
                 <!-- lọc tmdt -->
                 <div class="col-md-2">
@@ -1529,6 +1593,49 @@ $(document).ready(function () {
         'showroom',
         'showroomBtn',
         'Chọn showroom'
+    );
+
+});
+document.addEventListener('DOMContentLoaded', function () {
+
+    function updateDropdownText(buttonId, checkboxName, defaultText) {
+        const button = document.getElementById(buttonId);
+
+        if (!button) return;
+
+        const checkboxes = document.querySelectorAll(
+            `input[name="${checkboxName}[]"]`
+        );
+
+        function update() {
+            const selected = [...checkboxes]
+                .filter(cb => cb.checked)
+                .map(cb => cb.nextElementSibling.textContent.trim());
+
+            button.textContent = selected.length
+                ? selected.join(', ')
+                : defaultText;
+        }
+
+        checkboxes.forEach(cb => {
+            cb.addEventListener('change', update);
+        });
+
+        update();
+    }
+
+    // Sale hỗ trợ
+    updateDropdownText(
+        'saleSupportBtn',
+        'sale_user',
+        'Chọn Sale hỗ trợ'
+    );
+
+    // Sale nhận thông tin
+    updateDropdownText(
+        'saleInformationBtn',
+        'sale_information',
+        'Chọn Sale nhận thông tin'
     );
 
 });

@@ -78,20 +78,21 @@ public function index(Request $request)
         $user = auth()->user(); 
 
         // 🔥 CHECK QUYỀN BẢNG TRUNG GIAN: Nếu user có role là 'admin' hoặc 'manager'
+        // CHECK QUYỀN
         if ($user->roles()->whereIn('slug', ['admin', 'manager', 'supporter'])->exists()) {
-            
-            // Quản lý & Admin: Load toàn bộ nhân viên để sếp lựa chọn lọc
-            $saleUsers = User::all();
+
+        $saleUsers = User::query()
+            ->select('id', 'name')
+            ->orderBy('name')
+            ->get();
 
         } else {
-            // Nếu là nhân viên thường (Staff, Sale...) không có quyền sếp
-            
-            // Ô lọc nhân viên chỉ hiển thị chính họ
-            $saleUsers = User::where('id', $user->id)->get();
 
-            
+        $saleUsers = User::query()
+            ->select('id', 'name')
+            ->where('id', $user->id)
+            ->get();
         }
-        
 
         // --- BỘ LỌC TÌM KIẾM SỐ ĐIỆN THOẠI QUA BẢNG KHÁC ---
         if ($request->type_phone) {
@@ -243,13 +244,20 @@ if (!empty($showroomsSelected)) {
             $queryOnline->whereHas('customerCode', $applySearch);
         }
 
-        if ($request->sale_user) {
-            $query->where('sale_support_id', $request->sale_user);
-            $queryOnline->where('sale_support_id', $request->sale_user);
+        // Lọc Sale hỗ trợ
+        if ($request->filled('sale_user')) {
+            $saleSupport = (array) $request->input('sale_user');
+
+            $query->whereIn('sale_support_id', $saleSupport);
+            $queryOnline->whereIn('sale_support_id', $saleSupport);
         }
-        if ($request->sale_information) {
-            $query->where('sale_information_id', $request->sale_information);
-            $queryOnline->where('sale_information_id', $request->sale_information);
+
+        // Lọc Sale nhận thông tin
+        if ($request->filled('sale_user')) {
+            $saleUser = (array) $request->input('sale_user');
+
+            $query->whereIn('sale_information_id', $saleUser);
+            $queryOnline->whereIn('sale_information_id', $saleUser);
         }
 
         if ($request->productCategories) {
